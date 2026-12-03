@@ -13,8 +13,17 @@ def selecciona_color(estacion:EstacionSevici) -> str:
     Devuelve:
     str: "green", "orange", "red" o "gray"
     """
-    # TODO: Ejercicio 1
-    return "green"
+    if estacion.capacidad <= 0 or estacion.bicicletas_disponibles <= 0:
+        return "gray"
+    
+    disponibilidad = estacion.bicicletas_disponibles / estacion.capacidad
+
+    if disponibilidad >= 2/3:
+        return "green"
+    if disponibilidad >= 1/3:
+        return "orange"
+    if 0 < disponibilidad < 1/3:
+        return "red"
 
 def calcula_estadisticas(estaciones: list[EstacionSevici]) -> tuple[int, int, float, int]:
     """
@@ -24,8 +33,20 @@ def calcula_estadisticas(estaciones: list[EstacionSevici]) -> tuple[int, int, fl
     Devuelve:
     tupla con (total de bicicletas libres, total de capacidad, porcentaje de ocupación, total de estaciones)
     """
-    # TODO: Ejercicio 2
-    return (0, 0, 0.0, 0)
+    for bic in estaciones[EstacionSevici.bicicletras_disponibles]:
+        bicicletas_libres += bic
+
+    for c in estaciones[EstacionSevici.capacidad]:
+        capacidad_total += c
+
+    for lib in estaciones[EstacionSevici.puestos_libres]:
+        libres_totales += lib
+    porcentaje_ocupacion = ((capacidad_total - libres_totales) / capacidad_total) * 100
+
+    for i in estaciones:
+        num_estaciones += 1
+
+    return (bicicletas_libres, capacidad_total, porcentaje_ocupacion, num_estaciones)
 
 def busca_estaciones_direccion(estaciones: list[EstacionSevici], direccion_parcial: str) -> list[EstacionSevici]:
     """
