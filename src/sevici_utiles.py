@@ -1,4 +1,5 @@
 from collections import namedtuple
+from math import sqrt
 
 EstacionSevici = namedtuple("EstacionSevici", 
     "nombre, direccion, latitud, longitud, capacidad, puestos_libres, bicicletas_disponibles")
@@ -33,18 +34,18 @@ def calcula_estadisticas(estaciones: list[EstacionSevici]) -> tuple[int, int, fl
     Devuelve:
     tupla con (total de bicicletas libres, total de capacidad, porcentaje de ocupación, total de estaciones)
     """
-    for bic in estaciones[EstacionSevici.bicicletras_disponibles]:
-        bicicletas_libres += bic
-
-    for c in estaciones[EstacionSevici.capacidad]:
-        capacidad_total += c
-
-    for lib in estaciones[EstacionSevici.puestos_libres]:
-        libres_totales += lib
-    porcentaje_ocupacion = ((capacidad_total - libres_totales) / capacidad_total) * 100
-
-    for i in estaciones:
+    bicicletas_libres = 0
+    capacidad_total = 0
+    num_estaciones = 0    
+    
+    for estacion in estaciones:
         num_estaciones += 1
+
+        bicicletas_libres += estacion.bicicletas_disponibles
+
+        capacidad_total += estacion.capacidad
+
+    porcentaje_ocupacion = (estacion.bicicletas_disponibles * 100) / estacion.capacidad
 
     return (bicicletas_libres, capacidad_total, porcentaje_ocupacion, num_estaciones)
 
@@ -59,8 +60,13 @@ def busca_estaciones_direccion(estaciones: list[EstacionSevici], direccion_parci
     Devuelve:
     lista de EstacionSevici que cumplen el criterio
     """
-    # TODO: Ejercicio 3
-    return []
+    resultado = []
+
+    for estacion in estaciones:
+        if direccion_parcial.lower() in estacion.direccion.lower():
+            resultado.append(estacion)
+
+    return resultado
 
 def busca_estaciones_con_disponibilidad(estaciones:list[EstacionSevici], min_disponibilidad: float = 0.5) -> list[EstacionSevici]:
     """
@@ -74,8 +80,13 @@ def busca_estaciones_con_disponibilidad(estaciones:list[EstacionSevici], min_dis
     Devuelve:
     lista de EstacionSevici
     """
-    # TODO: Ejercicio 4
-    return estaciones
+    resultado = []
+
+    for estacion in estaciones:
+        if estacion.bicicletas_disponibles != 0 and (estacion.bicicletas_disponibles / estacion.capacidad) >= min_disponibilidad:
+            resultado.append(estacion)
+
+    return resultado
 
 def calcula_distancia(p1: tuple[float, float], p2: tuple[float, float]) -> float:
     """
@@ -88,8 +99,8 @@ def calcula_distancia(p1: tuple[float, float], p2: tuple[float, float]) -> float
     Devuelve:
     float: distancia euclídea entre los dos puntos
     """
-    # TODO: Ejercicio 5
-    pass
+    distancia = sqrt((p2[0] - p1[0])**2 + (p2[1] - p1[1])**2)
+    return distancia
 
 def busca_estacion_mas_cercana(estaciones:list[EstacionSevici], punto:tuple[float, float]) -> EstacionSevici | None:
     """
@@ -102,8 +113,18 @@ def busca_estacion_mas_cercana(estaciones:list[EstacionSevici], punto:tuple[floa
     Devuelve:
     EstacionSevici más cercana con al menos una bicicleta disponible, o None si no hay ninguna.
     """ 
-    # TODO: Ejercicio 5
-    return None
+    estacion_mas_cercana = None
+    
+    for estacion in estaciones:
+        if estacion.bicicletas_disponibles > 0:
+            if estacion_mas_cercana == None:
+                estacion_mas_cercana = estacion
+
+            else:
+                if calcula_distancia(estacion.latitud, estacion.longitud) < calcula_distancia(estacion_mas_cercana.latitud, estacion_mas_cercana.longitud):
+                    estacion_mas_cercana = estacion
+
+    return estacion_mas_cercana
 
 def calcula_ruta(estaciones:list[EstacionSevici], origen:tuple[float, float], destino:tuple[float, float]) -> tuple[EstacionSevici | None, EstacionSevici | None]   :
     """
@@ -117,6 +138,9 @@ def calcula_ruta(estaciones:list[EstacionSevici], origen:tuple[float, float], de
     Devuelve:
     tupla con (estacion_origen, estacion_destino)
     """
-    # TODO: Ejercicio 5
-    pass
+    estacion_origen = busca_estacion_mas_cercana(estaciones, origen)
+
+    estacion_destino = busca_estacion_mas_cercana(estaciones, destino)
+
+    return (estacion_origen, estacion_destino)
 
