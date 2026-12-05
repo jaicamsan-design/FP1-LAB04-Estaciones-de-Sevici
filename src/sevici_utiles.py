@@ -121,7 +121,8 @@ def busca_estacion_mas_cercana(estaciones:list[EstacionSevici], punto:tuple[floa
                 estacion_mas_cercana = estacion
 
             else:
-                if calcula_distancia(estacion.latitud, estacion.longitud) < calcula_distancia(estacion_mas_cercana.latitud, estacion_mas_cercana.longitud):
+                e = (estacion.latitud, estacion.longitud)
+                if calcula_distancia(punto, e) < calcula_distancia(punto, (estacion_mas_cercana.latitud, estacion_mas_cercana.longitud)):
                     estacion_mas_cercana = estacion
 
     return estacion_mas_cercana
